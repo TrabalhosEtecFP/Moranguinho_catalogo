@@ -1,54 +1,60 @@
-CATÁLOGO MORANGUINHO — versão com painel por senha (sem Supabase)
+CATÁLOGO MORANGUINHO — painel escondido na página principal, só com senha (sem servidor, sem Supabase, sem PHP)
 
-COMO FUNCIONA
-- Produtos, preços, categorias e textos ficam no arquivo dados/dados.json, dentro do seu próprio site.
-- O site (index.html) só LÊ esse arquivo.
-- Para editar, abra  seusite.com.br/admin/  e digite a senha. Cada "Salvar" já atualiza o site
-  (basta recarregar a página do cardápio).
-- Fotos novas enviadas pelo painel são reduzidas automaticamente e salvas na pasta bolos/.
-- Se o arquivo não carregar, o site mostra a última cópia guardada no navegador do visitante
-  ou, na falta dela, a cópia dados-padrao.js. O site nunca fica em branco.
+COMO ABRIR O PAINEL
+- Na página do cardápio, clique 5 vezes seguidas no título "Moranguinho Bolos & Doces"
+  (ou abra o site com #editar no fim do endereço: seusite.com.br/#editar).
+- O painel abre por cima da página e pede a SENHA.
 
-REQUISITO
-- A hospedagem precisa rodar PHP 7.4 ou mais novo (quase todas as hospedagens comuns rodam).
-  Sites em hospedagem só de arquivos estáticos (GitHub Pages, Netlify, etc.) NÃO servem para o painel.
-- As pastas dados/, bolos/ e admin/ precisam aceitar gravação (normalmente já aceitam;
-  se o painel avisar "sem permissão de escrita", ajuste a permissão da pasta para 755 ou 775
-  no gerenciador de arquivos da hospedagem).
+PRIMEIRA VEZ (criar a senha) — uma vez só
+1) Abra o painel. Como ainda não existe senha, ele mostra "Criar senha do painel".
+2) Escolha a senha (mínimo 8 caracteres), repita e clique em "Criar senha".
+3) Clique em "Baixar admin-config.js" e coloque esse arquivo na PASTA PRINCIPAL do site
+   (junto do index.html), substituindo o antigo. Se usa agente do GitHub, entregue o arquivo a ele.
+   Sem esse passo o painel pedirá para criar a senha de novo.
+4) Para trocar a senha depois: aba "Segurança" > "Trocar senha" e repita o passo 3.
 
-PASSO A PASSO (uma vez só)
-1) Envie a pasta inteira para a hospedagem (a mesma pasta onde está o index.html).
-2) Abra  seusite.com.br/admin/  — no primeiro acesso o painel pede para CRIAR a senha
-   (mínimo 8 caracteres). Faça isso logo depois de publicar, antes de qualquer outra pessoa.
-3) Pronto. Nas próximas vezes é só digitar a senha.
+COMO EDITAR E PUBLICAR
+- Edite produtos, categorias e textos normalmente. Cada mudança vira um RASCUNHO guardado só
+  neste navegador: você vê o resultado na página principal (faixa "rascunho" embaixo), mas os
+  clientes continuam vendo o cardápio publicado.
+- Para publicar, abra a aba "Publicar" e clique em "Publicar agora". Pronto.
+  O painel envia o cardápio e as fotos novas direto para o seu repositório do GitHub; o site
+  atualiza sozinho em 1 a 2 minutos, e o rascunho some quando isso acontecer.
 
-USO DO PAINEL
-- Produtos: buscar, editar (nome, descrição, preço, preço antigo, categoria, ordem, foto),
-  esconder do site (desmarcar "Visível no site"), criar e excluir.
-- Categorias: criar, renomear, mudar unidade/ordem/observação e excluir. Ao excluir uma categoria
-  com produtos, o painel pergunta se move os produtos para outra ou se exclui junto.
-  Categoria sem produtos não aparece no site.
-- Textos do site: título, frase de apresentação, WhatsApp, lojas e rodapé.
-- Senha: aba "Senha" para trocar quando quiser.
+LIGAR AO GITHUB (só na primeira vez)
+- Na aba "Publicar" o painel pede: usuário do GitHub, nome do repositório, ramo (main), pasta
+  (vazio se o index.html está na raiz) e um TOKEN.
+- Como criar o token: GitHub > sua foto > Settings > Developer settings > Personal access tokens >
+  Fine-grained tokens > Generate new token. Em "Repository access" escolha só o repositório do site;
+  em Permissions > Repository permissions > Contents escolha "Read and write". Copie o código
+  (começa com github_pat_) e cole no painel. O token fica guardado só neste navegador.
+- O site precisa ser publicado a partir desse repositório (GitHub Pages, Netlify, Vercel...).
 
-SEGURANÇA
-- A senha é conferida no servidor (admin/api.php) e guardada criptografada em admin/senha.php.
-- 5 senhas erradas seguidas bloqueiam novas tentativas por 15 minutos.
-- Use uma senha forte e não a repita em outros lugares.
-- Esqueceu a senha? Apague o arquivo admin/senha.php pelo gerenciador de arquivos da hospedagem
-  e abra o painel de novo: ele pedirá para criar uma senha nova.
-- Produtos "escondidos" não aparecem no site, mas continuam dentro de dados/dados.json
-  (que é um arquivo público). Não coloque ali nada que precise ser secreto.
+SEM GITHUB (plano B)
+- Aba "Publicar" > "Prefiro não usar o GitHub": baixa UM arquivo .zip (atualizacao-cardapio.zip)
+  com dados/dados.json e as fotos novas em bolos/. Extraia dentro da pasta do site, aceitando
+  substituir, ou entregue ao seu agente (há um texto pronto para copiar).
+- "Descartar minhas mudanças" volta ao que está publicado.
+- Faça as edições sempre no MESMO navegador/aparelho; o rascunho não passa para outro aparelho.
 
-COPIAS DE SEGURANÇA
-- A cada salvamento, a versão anterior é guardada em dados/backups/ (as 20 últimas).
-  Para desfazer algo, copie um desses arquivos por cima de dados/dados.json.
+LIMITES (leia)
+- Sem servidor, a senha só TRAVA A TELA do painel. A senha fica no admin-config.js
+  criptografada, mas quem conseguir baixar esse arquivo pode tentar adivinhar a
+  senha no computador dele. Use senha longa e única.
+- O que protege o cardápio de verdade é que NINGUÉM publica sem subir os arquivos no site:
+  um curioso que abra o painel só enxerga o próprio rascunho, nunca o dos clientes.
+- O painel precisa de endereço https:// (ou localhost) para a criptografia funcionar.
+- Esqueceu a senha? Troque o arquivo admin-config.js pelo original (window.MORANGUINHO_ADMIN = null;)
+  e crie uma nova.
+- O token do GitHub fica no navegador: use um token só para este repositório e com validade, e não
+  use o painel em computador de outras pessoas.
+- Produtos "escondidos" continuam dentro de dados/dados.json (arquivo público).
 
 ARQUIVOS
   index.html, style.css, script.js   site público
-  dados.js                           lê dados/dados.json (e o plano B)
-  dados-padrao.js                    cópia de reserva do cardápio
-  dados/dados.json                   o cardápio (é aqui que o painel grava)
-  admin/index.html                   painel de edição
-  admin/api.php                      senha, gravação e envio de fotos (roda no servidor)
+  editor-acesso.js                   botão escondido (5 cliques) e faixa de rascunho
+  dados.js, dados-padrao.js          leitura do cardápio (e cópia de reserva)
+  dados/dados.json                   o cardápio publicado
+  admin-config.js                    senha (criptografada), gerado pelo painel
+  admin/index.html                   o painel
   bolos/                             imagens

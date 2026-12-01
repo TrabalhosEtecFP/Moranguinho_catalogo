@@ -1,6 +1,6 @@
 // ============================================================
 //  CARREGAMENTO DOS DADOS DO CARDÁPIO
-//  1) arquivo dados/dados.json  ->  2) última cópia salva no navegador  ->  3) dados-padrao.js
+//  0) rascunho do painel (só para o dono)  ->  1) arquivo dados/dados.json  ->  2) última cópia salva no navegador  ->  3) dados-padrao.js
 // ============================================================
 const CACHE_DADOS = "moranguinho-dados-v2";
 
@@ -21,7 +21,25 @@ async function lerDados() {
   }
 }
 
+// Rascunho criado pelo painel (só existe no navegador de quem editou; visitantes nunca têm)
+function lerRascunho() {
+  try {
+    const r = JSON.parse(localStorage.getItem("moranguinho-rascunho-v1"));
+    if (r && r.dados && Array.isArray(r.dados.categorias) && Array.isArray(r.dados.produtos)) {
+      window.MORANGUINHO_RASCUNHO = { fotos: r.fotos || {} };
+      return {
+        categorias: r.dados.categorias,
+        produtos: r.dados.produtos.filter((p) => p.ativo !== false),
+        config: r.dados.config || {},
+      };
+    }
+  } catch (_) { /* sem rascunho */ }
+  return null;
+}
+
 async function carregarDados() {
+  const rascunho = lerRascunho();
+  if (rascunho) return rascunho;
   let dados = null;
   try {
     dados = await lerDados();

@@ -18,7 +18,9 @@ const FRASES_STORY = {};
 // Foto do produto: URL completa (enviada pelo painel) ou nome de arquivo da pasta /bolos
 function urlImagem(img) {
   if (!img) return "";
-  return /^https?:\/\//i.test(img) ? img : IMG_DIR + img;
+  const r = window.MORANGUINHO_RASCUNHO;               // foto nova ainda não publicada (só no navegador do dono)
+  if (r && r.fotos && r.fotos[img]) return r.fotos[img];
+  return /^(https?:|data:)/i.test(img) ? img : IMG_DIR + img;
 }
 
 // ============================================================

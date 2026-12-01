@@ -21,7 +21,7 @@ button.pri{background:var(--accent);border-color:var(--accent);color:var(--accen
 button.perigo{color:var(--erro);border-color:var(--erro)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .caixa{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
-#telaLogin{max-width:380px;margin:12vh auto;padding:0 16px}
+#telaLogin{max-width:420px;margin:8vh auto;padding:0 16px}
 #telaLogin h1{margin:0 0 4px;font-size:22px}
 #telaLogin p{color:var(--soft);margin:0 0 8px}
 .erro{color:var(--erro);min-height:1.4em;margin:10px 0 0;font-size:14px}
@@ -55,26 +55,37 @@ dialog h2{margin:0 0 4px;font-size:18px}
 </head>
 <body>
 
-<!-- LOGIN -->
-<div id="telaLogin">
-  <form id="formLogin" class="caixa" hidden>
+<!-- LOGIN (2 etapas) -->
+<div id="telaLogin" hidden>
+  <form id="formEtapa1" class="caixa" hidden>
     <h1>Painel Moranguinho</h1>
     <p>Digite a senha para editar o cardápio.</p>
     <label for="senha">Senha</label>
     <input id="senha" type="password" autocomplete="current-password" required>
-    <p class="erro" id="erroLogin" role="alert"></p>
+    <p class="erro" id="erroEtapa1" role="alert"></p>
     <button class="pri" type="submit" style="width:100%;margin-top:6px">Entrar</button>
+    <button type="button" class="voltar-site" style="width:100%;margin-top:8px">Voltar ao site</button>
+    <p style="text-align:center;font-size:12px;margin:12px 0 0;color:var(--soft)">painel v3 · só senha</p>
   </form>
-  <form id="formSetup" class="caixa" hidden>
+  <div id="blocoSetup" class="caixa" hidden>
     <h1>Criar senha do painel</h1>
-    <p>Primeiro acesso: escolha uma senha (mínimo 8 caracteres). Guarde-a bem.</p>
-    <label for="nova1">Nova senha</label>
-    <input id="nova1" type="password" autocomplete="new-password" minlength="8" required>
-    <label for="nova2">Repita a senha</label>
-    <input id="nova2" type="password" autocomplete="new-password" minlength="8" required>
-    <p class="erro" id="erroSetup" role="alert"></p>
-    <button class="pri" type="submit" style="width:100%;margin-top:6px">Criar senha e entrar</button>
-  </form>
+    <form id="formSetup">
+      <p>Escolha a senha do painel (mínimo 8 caracteres).</p>
+      <label for="nova1">Nova senha</label>
+      <input id="nova1" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="nova2">Repita a senha</label>
+      <input id="nova2" type="password" autocomplete="new-password" minlength="8" required>
+      <p class="erro" id="erroSetup" role="alert"></p>
+      <button class="pri" type="submit" style="width:100%;margin-top:6px">Criar senha</button>
+      <button type="button" class="cancelar-setup" style="width:100%;margin-top:8px" hidden>Cancelar</button>
+    </form>
+    <div id="setupFim" hidden>
+      <p><b>Senha criada!</b> Agora falta <b>guardar</b> essa senha no site:</p>
+      <button class="pri" type="button" id="btnBaixarConfig" style="width:100%">Baixar admin-config.js</button>
+      <p style="font-size:14px">Coloque esse arquivo na <b>pasta principal do site</b> (junto do index.html), substituindo o que já existe. Se você usa um agente do GitHub, entregue o arquivo a ele. Sem isso, o painel pedirá para criar a senha de novo.</p>
+      <button type="button" id="btnEntrarSetup" style="width:100%">Entrar no painel</button>
+    </div>
+  </div>
   <p class="erro" id="erroGeral" role="alert" hidden></p>
 </div>
 
@@ -83,7 +94,8 @@ dialog h2{margin:0 0 4px;font-size:18px}
   <header class="topo">
     <h1>Painel Moranguinho</h1>
     <div>
-      <button type="button" id="btnVerSite">Ver site</button>
+      <span class="tag" id="tagRascunho" hidden>rascunho não publicado</span>
+      <button type="button" class="voltar-site" id="btnVerSite">Voltar ao site</button>
       <button type="button" id="btnSair">Sair</button>
     </div>
   </header>
@@ -91,7 +103,8 @@ dialog h2{margin:0 0 4px;font-size:18px}
     <button role="tab" data-aba="produtos" aria-selected="true">Produtos</button>
     <button role="tab" data-aba="categorias" aria-selected="false">Categorias</button>
     <button role="tab" data-aba="textos" aria-selected="false">Textos do site</button>
-    <button role="tab" data-aba="senha" aria-selected="false">Senha</button>
+    <button role="tab" data-aba="publicar" aria-selected="false">Publicar</button>
+    <button role="tab" data-aba="seguranca" aria-selected="false">Segurança</button>
   </nav>
   <main>
     <section id="aba-produtos">
@@ -122,16 +135,67 @@ dialog h2{margin:0 0 4px;font-size:18px}
         <div class="acoes"><button class="pri" id="btnSalvarTextos">Salvar textos</button></div>
       </div>
     </section>
-    <section id="aba-senha" hidden>
-      <form class="caixa" id="formSenha" style="max-width:420px">
-        <label for="sAtual">Senha atual</label>
-        <input id="sAtual" type="password" autocomplete="current-password" required>
-        <label for="sNova">Nova senha <small>(mínimo 8 caracteres)</small></label>
-        <input id="sNova" type="password" autocomplete="new-password" minlength="8" required>
-        <label for="sNova2">Repita a nova senha</label>
-        <input id="sNova2" type="password" autocomplete="new-password" minlength="8" required>
-        <div class="acoes"><button class="pri" type="submit">Trocar senha</button></div>
-      </form>
+    <section id="aba-publicar" hidden>
+      <div class="caixa">
+        <h2 style="margin:0 0 6px;font-size:17px">Publicar as mudanças</h2>
+        <p id="pubStatus" style="margin:0 0 12px"></p>
+
+        <div id="pubGithub" hidden>
+          <button class="pri" type="button" id="btnPublicar" style="width:100%;font-size:18px;padding:16px">Publicar agora</button>
+          <p id="pubResultado" role="status" style="margin:10px 0 0"></p>
+          <p style="margin:10px 0 0"><button type="button" id="btnConfigGithub">Alterar ligação com o GitHub</button></p>
+        </div>
+
+        <form id="formGithub" hidden>
+          <p style="margin:0 0 8px"><b>Ligar ao GitHub</b> (só uma vez). Depois disso, publicar é um clique.</p>
+          <label for="ghDono">Usuário ou organização do GitHub</label>
+          <input id="ghDono" autocomplete="off" placeholder="ex.: viniciusxyz" required>
+          <label for="ghRepo">Nome do repositório do site</label>
+          <input id="ghRepo" autocomplete="off" placeholder="ex.: catalogo-moranguinho" required>
+          <label for="ghRamo">Ramo <small>(quase sempre "main")</small></label>
+          <input id="ghRamo" autocomplete="off" value="main" required>
+          <label for="ghPasta">Pasta do site dentro do repositório <small>(deixe vazio se o index.html está na raiz)</small></label>
+          <input id="ghPasta" autocomplete="off" placeholder="vazio">
+          <label for="ghToken">Token de acesso do GitHub</label>
+          <input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_...">
+          <details style="margin:8px 0">
+            <summary style="cursor:pointer;font-weight:600">Como criar o token (2 minutos)</summary>
+            <ol style="margin:8px 0;padding-left:20px;line-height:1.6;font-size:14px">
+              <li>No GitHub, clique na sua foto (canto superior direito) &gt; <b>Settings</b>.</li>
+              <li>No fim do menu da esquerda: <b>Developer settings</b> &gt; <b>Personal access tokens</b> &gt; <b>Fine-grained tokens</b> &gt; <b>Generate new token</b>.</li>
+              <li>Dê um nome (ex.: "cardápio"), escolha uma validade e, em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha só o repositório do site.</li>
+              <li>Em <b>Permissions</b> &gt; <b>Repository permissions</b> &gt; <b>Contents</b>, escolha <b>Read and write</b>.</li>
+              <li>Clique em <b>Generate token</b>, copie o código (começa com <b>github_pat_</b>) e cole acima.</li>
+            </ol>
+            <small style="color:var(--soft)">O token fica guardado só neste navegador. Não mostre a ninguém.</small>
+          </details>
+          <p class="erro" id="erroGithub" role="alert"></p>
+          <div class="acoes">
+            <button type="button" id="btnCancelarGithub" hidden>Cancelar</button>
+            <button class="pri" type="submit">Salvar e testar</button>
+          </div>
+        </form>
+
+        <details style="margin-top:16px">
+          <summary style="cursor:pointer;font-weight:600">Prefiro não usar o GitHub (baixar um pacote)</summary>
+          <p style="font-size:14px;margin:8px 0">Baixa <b>um único arquivo .zip</b> com tudo pronto (cardápio e fotos novas). Extraia dentro da pasta do site, aceitando substituir, ou entregue ao seu agente com o texto abaixo.</p>
+          <button type="button" class="pri" id="btnZip">Baixar pacote para publicar</button>
+          <label for="textoAgente" style="margin-top:12px">Texto para o agente <small>(anexe o zip)</small></label>
+          <textarea id="textoAgente" readonly rows="3">Extraia o zip anexo na raiz do repositório do site (as pastas dados/ e bolos/ substituem as que existem). Faça um único commit com a mensagem "Atualiza cardápio" e não altere mais nada.</textarea>
+          <div class="acoes"><button type="button" id="btnCopiarTexto">Copiar texto</button></div>
+        </details>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+        <button type="button" class="perigo" id="btnDescartar">Descartar minhas mudanças</button>
+        <small style="color:var(--soft)"> volta ao que está publicado no site.</small>
+      </div>
+    </section>
+    <section id="aba-seguranca" hidden>
+      <div class="caixa">
+        <h2 style="margin:0 0 6px;font-size:17px">Senha do painel</h2>
+        <p style="margin:0 0 10px">Para trocar a senha, crie uma nova. Depois baixe o novo <b>admin-config.js</b> e coloque no site.</p>
+        <button type="button" class="pri" id="btnNovaSenha">Trocar senha</button>
+      </div>
     </section>
   </main>
 </div>
@@ -185,14 +249,20 @@ dialog h2{margin:0 0 4px;font-size:18px}
 </dialog>
 <div id="aviso" role="status" aria-live="polite"></div>
 
+<script>document.write('<script src="../admin-config.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
 "use strict";
 // =====================================================================
-//  PAINEL DE ADMINISTRAÇÃO — login só com senha.
-//  Fala com admin/api.php, que confere a senha e grava dados/dados.json e as fotos em bolos/.
+//  PAINEL — roda 100% no navegador (sem servidor).
+//  - Entrada: só a senha.
+//  - As edições viram um RASCUNHO guardado neste navegador; o site principal mostra o rascunho
+//    só para quem o criou. Para publicar: baixar dados.json e as fotos e colocar no site.
+//  AVISO: sem servidor, a senha só trava a tela. Quem publica de verdade é quem sobe os arquivos.
 // =====================================================================
-const API = "api.php";
-let csrf = "";
+const CHAVE_RASCUNHO = "moranguinho-rascunho-v1";
+const CHAVE_ABERTO = "moranguinho-painel-aberto";
+const CHAVE_TENT = "moranguinho-painel-tentativas";
+const embutido = window.parent !== window;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const semAcento = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -204,11 +274,15 @@ function lerPreco(t) {
   if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
   return parseFloat(s);
 }
-// Foto: URL completa ou nome de arquivo da pasta /bolos
-const urlFoto = (img) => (!img ? "" : /^https?:\/\//i.test(img) ? img : "../bolos/" + encodeURI(img));
 const novoId = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 let categorias = [], produtos = [], config = {};
+let fotos = {};              // nome do arquivo -> foto (data URL) ainda não publicada
+let temRascunho = false;
+
+// Foto: rascunho (data URL), URL completa ou arquivo da pasta /bolos
+const urlFoto = (img) => (!img ? "" : fotos[img] ? fotos[img] : /^(https?:|data:)/i.test(img) ? img : "../bolos/" + encodeURI(img));
 
 let temp;
 function aviso(msg, ruim) {
@@ -219,117 +293,382 @@ function aviso(msg, ruim) {
   clearTimeout(temp);
   temp = setTimeout(() => a.classList.remove("on"), ruim ? 5000 : 2500);
 }
+function baixar(nome, conteudo, tipo) {
+  const url = URL.createObjectURL(conteudo instanceof Blob ? conteudo : new Blob([conteudo], { type: tipo }));
+  const a = document.createElement("a");
+  a.href = url; a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// ---------- Criptografia: a senha abre um texto trancado; se abrir, a senha está certa ----------
+const enc = new TextEncoder();
+const paraB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const deB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const ITER = 310000;
+async function chaveDaSenha(senha, sal, iter) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(senha), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: sal, iterations: iter, hash: "SHA-256" }, base,
+    { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function trancar(senha, segredo) {
+  const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const k = await chaveDaSenha(senha, sal, ITER);
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, segredo);
+  return { iter: ITER, sal: paraB64(sal), iv: paraB64(iv), cifrado: paraB64(ct) };
+}
+async function destrancar(senha, cfg) {
+  try {
+    const k = await chaveDaSenha(senha, deB64(cfg.sal), cfg.iter);
+    return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(cfg.iv) }, k, deB64(cfg.cifrado)));
+  } catch (_) { return null; }   // senha errada
+}
+// ---------- Limite de tentativas (só incomoda; não é proteção de verdade) ----------
+function tentativas() {
+  try { return (JSON.parse(localStorage.getItem(CHAVE_TENT)) || []).filter((t) => t > Date.now() - 900000); } catch (_) { return []; }
+}
+const bloqueado = () => tentativas().length >= 5;
+function falhou() { try { localStorage.setItem(CHAVE_TENT, JSON.stringify([...tentativas(), Date.now()])); } catch (_) { /* ok */ } }
+function zerarTentativas() { try { localStorage.removeItem(CHAVE_TENT); } catch (_) { /* ok */ } }
 
 // ---------- Telas ----------
-function mostrarLogin(modo) {
-  $("#app").hidden = true;
-  $("#telaLogin").hidden = false;
-  $("#formLogin").hidden = modo === "setup";
-  $("#formSetup").hidden = modo !== "setup";
-  csrf = "";
-  const campo = modo === "setup" ? "#nova1" : "#senha";
-  setTimeout(() => $(campo).focus(), 0);
+let doApp = false;
+function mostrarTela(nome) {
+  const login = nome !== "app";
+  $("#telaLogin").hidden = !login;
+  $("#app").hidden = login;
+  $("#formEtapa1").hidden = nome !== "etapa1";
+  $("#blocoSetup").hidden = nome !== "setup";
+  const foco = { etapa1: "#senha", setup: "#nova1" }[nome];
+  if (foco) setTimeout(() => $(foco).focus(), 0);
 }
-
-// ---------- Comunicação com o servidor ----------
-async function chamar(acao, { metodo = "GET", corpo, raw = false, tipo } = {}) {
-  let r;
-  try {
-    r = await fetch(API + "?acao=" + acao, {
-      method: metodo,
-      credentials: "same-origin",
-      headers: {
-        ...(csrf ? { "X-CSRF-Token": csrf } : {}),
-        ...(corpo !== undefined && !raw ? { "Content-Type": "application/json" } : {}),
-        ...(tipo ? { "Content-Type": tipo } : {}),
-      },
-      body: corpo === undefined ? undefined : raw ? corpo : JSON.stringify(corpo),
-    });
-  } catch (_) {
-    throw new Error("Não foi possível conectar. Verifique a internet.");
-  }
-  let j = null;
-  try { j = JSON.parse(await r.text()); } catch (_) { /* resposta não era JSON */ }
-  if (!j) throw new Error("O servidor não respondeu como esperado. A hospedagem precisa ter PHP (arquivo admin/api.php).");
-  if (!r.ok) {
-    if (r.status === 401 && acao !== "entrar") mostrarLogin();
-    throw new Error(j.erro || "Erro " + r.status);
-  }
-  return j;
+function voltarAoSite() {
+  if (embutido) parent.postMessage({ tipo: "fechar-editor" }, location.origin === "null" ? "*" : location.origin);
+  else location.href = "../index.html";
 }
+document.querySelectorAll(".voltar-site").forEach((b) => b.addEventListener("click", voltarAoSite));
 
-// Aplica a mudança na memória e grava no servidor; se der erro, desfaz.
-async function gravar(mutar) {
-  const antes = JSON.stringify({ categorias, produtos, config });
-  mutar();
-  try {
-    await chamar("salvar", { metodo: "POST", corpo: { categorias, produtos, config } });
-  } catch (e) {
-    const o = JSON.parse(antes);
-    categorias = o.categorias; produtos = o.produtos; config = o.config;
-    throw e;
-  }
-}
-
-// ---------- Login / primeiro acesso ----------
-$("#formLogin").addEventListener("submit", async (ev) => {
+// ---------- Entrar com a senha ----------
+const TEXTO_SECRETO = "moranguinho-ok";
+$("#formEtapa1").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const erro = $("#erroLogin");
+  const erro = $("#erroEtapa1");
   erro.textContent = "";
+  if (bloqueado()) { erro.textContent = "Muitas tentativas. Aguarde 15 minutos."; return; }
+  const btn = ev.submitter; if (btn) btn.disabled = true;
   try {
-    const j = await chamar("entrar", { metodo: "POST", corpo: { senha: $("#senha").value } });
-    csrf = j.csrf;
+    const aberto = await destrancar($("#senha").value, window.MORANGUINHO_ADMIN);
+    if (!aberto) { falhou(); await dormir(1000); erro.textContent = "Senha incorreta."; return; }
     $("#senha").value = "";
-    await entrar();
-  } catch (e) { erro.textContent = e.message; }
+    zerarTentativas();
+    await abrirPainel();
+  } finally { if (btn) btn.disabled = false; }
 });
+
+// ---------- Criar / trocar a senha ----------
+let pendente = null;
 $("#formSetup").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const erro = $("#erroSetup");
   erro.textContent = "";
-  const a = $("#nova1").value, b = $("#nova2").value;
+  const a = $("#nova1").value;
   if (a.length < 8) { erro.textContent = "A senha precisa ter pelo menos 8 caracteres."; return; }
-  if (a !== b) { erro.textContent = "As senhas não são iguais."; return; }
+  if (a !== $("#nova2").value) { erro.textContent = "As senhas não são iguais."; return; }
+  const btn = ev.submitter; btn.disabled = true;
   try {
-    const j = await chamar("configurar", { metodo: "POST", corpo: { senha: a } });
-    csrf = j.csrf;
-    $("#nova1").value = ""; $("#nova2").value = "";
-    await entrar();
-  } catch (e) { erro.textContent = e.message; }
+    pendente = { cfg: await trancar(a, enc.encode(TEXTO_SECRETO)) };
+    $("#formSetup").hidden = true;
+    $("#setupFim").hidden = false;
+  } finally { btn.disabled = false; }
 });
-$("#btnSair").addEventListener("click", async () => {
-  try { await chamar("sair", { metodo: "POST" }); } catch (_) { /* ok */ }
-  mostrarLogin();
+$("#btnBaixarConfig").addEventListener("click", () => {
+  const txt = "// Gerado pelo painel. Contém a senha, criptografada.\n" +
+    "window.MORANGUINHO_ADMIN = " + JSON.stringify(pendente.cfg, null, 2) + ";\n";
+  baixar("admin-config.js", txt, "text/javascript");
 });
-$("#btnVerSite").addEventListener("click", () => window.open("../index.html", "_blank", "noopener"));
-
-async function entrar() {
-  const d = await chamar("dados");
-  categorias = d.categorias || []; produtos = d.produtos || []; config = d.config || {};
-  $("#telaLogin").hidden = true;
-  $("#app").hidden = false;
-  desenharTudo();
+$("#btnEntrarSetup").addEventListener("click", () => { pendente = null; abrirPainel(); });
+$(".cancelar-setup").addEventListener("click", () => { resetarSetup(); mostrarTela("app"); });
+$("#btnNovaSenha").addEventListener("click", () => { resetarSetup(); $(".cancelar-setup").hidden = false; mostrarTela("setup"); });
+function resetarSetup() {
+  pendente = null;
+  $("#formSetup").hidden = false; $("#setupFim").hidden = true;
+  ["#nova1", "#nova2"].forEach((x) => { $(x).value = ""; });
+  $("#erroSetup").textContent = "";
 }
 
-// ---------- Trocar senha ----------
-$("#formSenha").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  const nova = $("#sNova").value;
-  if (nova !== $("#sNova2").value) { aviso("As senhas novas não são iguais.", true); return; }
+// ---------- Dados e rascunho ----------
+function lerRascunho() {
   try {
-    await chamar("trocar_senha", { metodo: "POST", corpo: { atual: $("#sAtual").value, nova } });
-    ["#sAtual", "#sNova", "#sNova2"].forEach((s) => { $(s).value = ""; });
-    aviso("Senha trocada.");
-  } catch (e) { aviso(e.message, true); }
+    const r = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO));
+    if (r && r.dados && Array.isArray(r.dados.categorias) && Array.isArray(r.dados.produtos)) return r;
+  } catch (_) { /* sem rascunho */ }
+  return null;
+}
+function fotosEmUso() {
+  const usadas = {};
+  produtos.forEach((p) => { if (p.imagem && fotos[p.imagem]) usadas[p.imagem] = fotos[p.imagem]; });
+  return usadas;
+}
+function guardarRascunho() {
+  localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ dados: { categorias, produtos, config }, fotos: fotosEmUso(), em: Date.now() }));
+  temRascunho = true;
+}
+// Cópia de reserva (dados-padrao.js): usada quando o navegador não deixa ler dados.json (ex.: abrir o arquivo direto do computador)
+function lerPadrao() {
+  return new Promise((ok) => {
+    const copia = () => (window.DADOS_PADRAO ? JSON.parse(JSON.stringify(window.DADOS_PADRAO)) : null);
+    if (window.DADOS_PADRAO) return ok(copia());
+    const sc = document.createElement("script");
+    sc.src = "../dados-padrao.js";
+    sc.onload = () => ok(copia());
+    sc.onerror = () => ok(null);
+    document.head.appendChild(sc);
+  });
+}
+async function carregarPublicado() {
+  try {
+    const r = await fetch("../dados/dados.json", { cache: "no-store" });
+    if (!r.ok) throw new Error("Não consegui ler dados/dados.json (erro " + r.status + ").");
+    return await r.json();
+  } catch (e) {
+    const padrao = await lerPadrao();
+    if (padrao) return padrao;
+    throw e;
+  }
+}
+async function carregarTudo() {
+  const rasc = lerRascunho();
+  const d = rasc ? rasc.dados : await carregarPublicado();
+  categorias = d.categorias || []; produtos = d.produtos || []; config = d.config || {};
+  produtos.forEach((p) => { if (!p.id) p.id = novoId(); });
+  fotos = rasc ? (rasc.fotos || {}) : {};
+  temRascunho = !!rasc;
+}
+// Aplica a mudança e guarda como rascunho; se não couber no navegador, desfaz.
+async function gravar(mutar) {
+  const antes = JSON.stringify({ categorias, produtos, config });
+  mutar();
+  try {
+    guardarRascunho();
+  } catch (e) {
+    const o = JSON.parse(antes);
+    categorias = o.categorias; produtos = o.produtos; config = o.config;
+    throw new Error("Não coube no armazenamento do navegador. Publique as mudanças (aba Publicar) ou use fotos menores.");
+  }
+  atualizarStatus();
+}
+
+async function abrirPainel() {
+  try {
+    await carregarTudo();
+  } catch (e) {
+    mostrarTela(window.MORANGUINHO_ADMIN ? "etapa1" : "setup");
+    const g = $("#erroGeral"); g.textContent = e.message; g.hidden = false;
+    return;
+  }
+  try { sessionStorage.setItem(CHAVE_ABERTO, String(Date.now() + 30 * 60000)); } catch (_) { /* ok */ }
+  $("#erroGeral").hidden = true;
+  mostrarTela("app");
+  desenharTudo();
+}
+$("#btnSair").addEventListener("click", () => {
+  try { sessionStorage.removeItem(CHAVE_ABERTO); } catch (_) { /* ok */ }
+  voltarAoSite();
+});
+
+// ---------- Publicar ----------
+const CHAVE_GH = "moranguinho-github-v1";
+const lerGh = () => { try { const g = JSON.parse(localStorage.getItem(CHAVE_GH)); return g && g.dono && g.repo && g.token ? g : null; } catch (_) { return null; } };
+const dadosJson = () => JSON.stringify({ categorias, produtos, config }, null, 2) + "\n";
+function canonico(v) {   // texto igual para dados iguais, mesmo com chaves em outra ordem
+  if (Array.isArray(v)) return "[" + v.map(canonico).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canonico(v[k])).join(",") + "}";
+  return JSON.stringify(v);
+}
+const resumo = (d) => canonico({ categorias: d.categorias, produtos: d.produtos, config: d.config });
+const textoParaB64 = (t) => {
+  const bytes = enc.encode(t); let bin = "";
+  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(bin);
+};
+const fotoParaBytes = (dataUrl) => Uint8Array.from(atob(dataUrl.split(",")[1]), (c) => c.charCodeAt(0));
+
+function atualizarStatus() {
+  $("#tagRascunho").hidden = !temRascunho;
+  $("#pubStatus").textContent = temRascunho
+    ? "Você tem mudanças que ainda NÃO estão no site. Só você vê isso, neste aparelho."
+    : "Tudo certo: o que você vê aqui já está no site.";
+  ["#btnPublicar", "#btnZip", "#btnDescartar"].forEach((x) => { $(x).disabled = !temRascunho; });
+}
+function desenharPublicar() {
+  const g = lerGh();
+  $("#pubGithub").hidden = !g;
+  $("#formGithub").hidden = !!g;
+  $("#btnCancelarGithub").hidden = !g;
+}
+
+// --- Publicar direto no GitHub ---
+async function gh(g, caminho, { metodo = "GET", corpo, query = "" } = {}) {
+  const url = "https://api.github.com/repos/" + encodeURIComponent(g.dono) + "/" + encodeURIComponent(g.repo) +
+    "/contents/" + caminho.split("/").map(encodeURIComponent).join("/") + query;
+  try {
+    return await fetch(url, {
+      method: metodo,
+      headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + g.token, "X-GitHub-Api-Version": "2022-11-28", ...(corpo ? { "Content-Type": "application/json" } : {}) },
+      body: corpo,
+    });
+  } catch (_) { throw new Error("Sem conexão com o GitHub. Verifique a internet."); }
+}
+function erroGh(r) {
+  if (r.status === 401) return "O token do GitHub é inválido ou venceu. Gere outro em “Alterar ligação com o GitHub”.";
+  if (r.status === 403) return "O token não tem permissão de escrita neste repositório (precisa de Contents: Read and write).";
+  if (r.status === 404) return "Repositório, ramo ou pasta não encontrado. Confira os dados em “Alterar ligação com o GitHub”.";
+  if (r.status === 409 || r.status === 422) return "O GitHub recusou porque o arquivo mudou no meio do caminho. Tente publicar de novo.";
+  return "O GitHub respondeu com erro " + r.status + ".";
+}
+const prefixoGh = (g) => (g.pasta ? g.pasta.replace(/^\/+|\/+$/g, "") + "/" : "");
+async function enviarGh(g, caminho, b64, mensagem) {
+  const ramo = g.ramo || "main";
+  const r0 = await gh(g, caminho, { query: "?ref=" + encodeURIComponent(ramo) });
+  let sha;
+  if (r0.ok) sha = (await r0.json()).sha; else if (r0.status !== 404) throw new Error(erroGh(r0));
+  const r = await gh(g, caminho, { metodo: "PUT", corpo: JSON.stringify({ message: mensagem, content: b64, branch: ramo, ...(sha ? { sha } : {}) }) });
+  if (!r.ok) throw new Error(erroGh(r));
+}
+
+$("#formGithub").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const erro = $("#erroGithub"); erro.textContent = "";
+  const antigo = lerGh();
+  const g = {
+    dono: $("#ghDono").value.trim(), repo: $("#ghRepo").value.trim(), ramo: $("#ghRamo").value.trim() || "main",
+    pasta: $("#ghPasta").value.trim(), token: $("#ghToken").value.trim() || (antigo ? antigo.token : ""),
+  };
+  if (!g.token) { erro.textContent = "Cole o token do GitHub."; return; }
+  const btn = ev.submitter; btn.disabled = true; btn.textContent = "Testando…";
+  try {
+    const r = await gh(g, prefixoGh(g) + "dados/dados.json", { query: "?ref=" + encodeURIComponent(g.ramo) });
+    if (!r.ok) {
+      erro.textContent = r.status === 404
+        ? "Não achei dados/dados.json nesse repositório/ramo/pasta. Confira os campos (e se o token tem acesso a este repositório)."
+        : erroGh(r);
+      return;
+    }
+    localStorage.setItem(CHAVE_GH, JSON.stringify(g));
+    $("#ghToken").value = "";
+    desenharPublicar();
+    aviso("Ligado ao GitHub ✔");
+  } catch (e) { erro.textContent = e.message; }
+  finally { btn.disabled = false; btn.textContent = "Salvar e testar"; }
+});
+$("#btnConfigGithub").addEventListener("click", () => {
+  const g = lerGh() || {};
+  $("#ghDono").value = g.dono || ""; $("#ghRepo").value = g.repo || ""; $("#ghRamo").value = g.ramo || "main"; $("#ghPasta").value = g.pasta || "";
+  $("#ghToken").value = ""; $("#ghToken").placeholder = g.token ? "(deixe vazio para manter o token salvo)" : "github_pat_...";
+  $("#erroGithub").textContent = "";
+  $("#pubGithub").hidden = true; $("#formGithub").hidden = false; $("#btnCancelarGithub").hidden = false;
+});
+$("#btnCancelarGithub").addEventListener("click", desenharPublicar);
+
+let vigia = null;
+async function siteJaAtualizou() {
+  try {
+    const r = await fetch("../dados/dados.json?v=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return false;
+    return resumo(await r.json()) === resumo({ categorias, produtos, config });
+  } catch (_) { return false; }
+}
+function vigiarSite() {
+  clearInterval(vigia);
+  let tentativas = 0;
+  vigia = setInterval(async () => {
+    tentativas++;
+    if (await siteJaAtualizou()) {
+      clearInterval(vigia);
+      try { localStorage.removeItem(CHAVE_RASCUNHO); } catch (_) { /* ok */ }
+      fotos = {}; temRascunho = false; atualizarStatus();
+      $("#pubResultado").textContent = "Site atualizado ✔ Tudo publicado.";
+    } else if (tentativas >= 40) clearInterval(vigia);
+  }, 15000);
+}
+$("#btnPublicar").addEventListener("click", async (ev) => {
+  const g = lerGh();
+  if (!g) { desenharPublicar(); return; }
+  const btn = ev.currentTarget, res = $("#pubResultado");
+  btn.disabled = true; res.style.color = "";
+  try {
+    const usadas = fotosEmUso(), nomes = Object.keys(usadas), pref = prefixoGh(g);
+    let n = 0;
+    for (const nome of nomes) {                       // fotos primeiro: o site nunca aponta para foto que não existe
+      res.textContent = "Enviando foto " + (++n) + " de " + nomes.length + "…";
+      await enviarGh(g, pref + "bolos/" + nome, usadas[nome].split(",")[1], "Adiciona foto " + nome);
+    }
+    res.textContent = "Enviando o cardápio…";
+    await enviarGh(g, pref + "dados/dados.json", textoParaB64(dadosJson()), "Atualiza cardápio");
+    res.textContent = "Enviado ✔ O site leva de 1 a 2 minutos para mostrar as mudanças. Pode fechar o painel: este aviso some sozinho quando o site atualizar.";
+    vigiarSite();
+  } catch (e) {
+    res.textContent = e.message; res.style.color = "var(--bad, #b3261e)";
+  } finally { btn.disabled = !temRascunho; }
+});
+
+// --- Plano B: um pacote .zip ---
+const tabelaCrc = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = tabelaCrc[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function criarZip(arquivos) {
+  const locais = [], centrais = []; let pos = 0;
+  for (const a of arquivos) {
+    const nome = enc.encode(a.nome), dados = a.dados, crc = crc32(dados);
+    const loc = new Uint8Array(30 + nome.length), v = new DataView(loc.buffer);
+    v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(8, 0, true);
+    v.setUint16(10, 0, true); v.setUint16(12, 20513, true); v.setUint32(14, crc, true); v.setUint32(18, dados.length, true);
+    v.setUint32(22, dados.length, true); v.setUint16(26, nome.length, true); v.setUint16(28, 0, true); loc.set(nome, 30);
+    const cen = new Uint8Array(46 + nome.length), w = new DataView(cen.buffer);
+    w.setUint32(0, 0x02014b50, true); w.setUint16(4, 20, true); w.setUint16(6, 20, true); w.setUint16(8, 0x0800, true);
+    w.setUint16(10, 0, true); w.setUint16(12, 0, true); w.setUint16(14, 20513, true); w.setUint32(16, crc, true);
+    w.setUint32(20, dados.length, true); w.setUint32(24, dados.length, true); w.setUint16(28, nome.length, true);
+    w.setUint32(42, pos, true); cen.set(nome, 46);
+    locais.push(loc, dados); centrais.push(cen); pos += loc.length + dados.length;
+  }
+  const tamCentral = centrais.reduce((t, c) => t + c.length, 0);
+  const fim = new Uint8Array(22), f = new DataView(fim.buffer);
+  f.setUint32(0, 0x06054b50, true); f.setUint16(8, arquivos.length, true); f.setUint16(10, arquivos.length, true);
+  f.setUint32(12, tamCentral, true); f.setUint32(16, pos, true);
+  return new Blob([...locais, ...centrais, fim], { type: "application/zip" });
+}
+$("#btnZip").addEventListener("click", () => {
+  const arquivos = [{ nome: "dados/dados.json", dados: enc.encode(dadosJson()) }];
+  const usadas = fotosEmUso();
+  Object.keys(usadas).forEach((nome) => arquivos.push({ nome: "bolos/" + nome, dados: fotoParaBytes(usadas[nome]) }));
+  baixar("atualizacao-cardapio.zip", criarZip(arquivos));
+});
+$("#btnCopiarTexto").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#textoAgente").value); aviso("Texto copiado."); }
+  catch (_) { $("#textoAgente").select(); aviso("Selecione e copie o texto manualmente."); }
+});
+
+// --- Descartar ---
+let confirmaLimpar = null;
+$("#btnDescartar").addEventListener("click", async (ev) => {
+  const botao = ev.currentTarget, rotulo = "Descartar minhas mudanças";
+  if (!confirmaLimpar) {
+    botao.textContent = "Clique de novo para confirmar";
+    confirmaLimpar = setTimeout(() => { botao.textContent = rotulo; confirmaLimpar = null; }, 3000);
+    return;
+  }
+  clearTimeout(confirmaLimpar); confirmaLimpar = null; botao.textContent = rotulo;
+  try { localStorage.removeItem(CHAVE_RASCUNHO); } catch (_) { /* ok */ }
+  try { await carregarTudo(); desenharTudo(); aviso("Mudanças descartadas. Você vê o que está no site."); }
+  catch (e) { aviso(e.message, true); }
 });
 
 // ---------- Abas ----------
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
-  ["produtos", "categorias", "textos", "senha"].forEach((n) => { $("#aba-" + n).hidden = n !== b.dataset.aba; });
+  ["produtos", "categorias", "textos", "publicar", "seguranca"].forEach((n) => { $("#aba-" + n).hidden = n !== b.dataset.aba; });
 }));
 
-function desenharTudo() { desenharFiltro(); desenharProdutos(); desenharCategorias(); desenharTextos(); }
+function desenharTudo() { desenharFiltro(); desenharProdutos(); desenharCategorias(); desenharTextos(); atualizarStatus(); desenharPublicar(); }
 const nomeCat = (id) => (categorias.find((c) => c.id === id) || {}).nome || id;
 
 // ---------- Produtos ----------
@@ -399,14 +738,14 @@ function reduzirFoto(arquivo) {
     const url = URL.createObjectURL(arquivo);
     const im = new Image();
     im.onload = () => {
-      const k = Math.min(1, 1000 / Math.max(im.width, im.height));
+      const k = Math.min(1, 800 / Math.max(im.width, im.height));
       const c = document.createElement("canvas");
       c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(im, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      c.toBlob((b) => (b ? ok(b) : falha(new Error("Não foi possível processar a imagem."))), "image/jpeg", 0.85);
+      c.toBlob((b) => (b ? ok(b) : falha(new Error("Não foi possível processar a imagem."))), "image/jpeg", 0.8);
     };
     im.onerror = () => { URL.revokeObjectURL(url); falha(new Error("Esse arquivo não é uma imagem válida.")); };
     im.src = url;
@@ -421,9 +760,17 @@ $("#pArquivo").addEventListener("change", async (e) => {
     mostrarFoto(URL.createObjectURL(fotoNova));
   } catch (err) { $("#erroProduto").textContent = err.message; }
 });
-async function enviarFoto(blob) {
-  const j = await chamar("foto", { metodo: "POST", corpo: blob, raw: true, tipo: "image/jpeg" });
-  return j.arquivo;   // nome do arquivo salvo em /bolos
+function enviarFoto(blob) {
+  return new Promise((ok, falha) => {
+    const leitor = new FileReader();
+    leitor.onload = () => {
+      const nome = "foto-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6) + ".jpg";
+      fotos[nome] = leitor.result;
+      ok(nome);   // nome do arquivo que você vai colocar na pasta bolos/
+    };
+    leitor.onerror = () => falha(new Error("Não consegui ler a foto."));
+    leitor.readAsDataURL(blob);
+  });
 }
 
 $("#formProduto").addEventListener("submit", async (ev) => {
@@ -611,17 +958,17 @@ $("#btnSalvarTextos").addEventListener("click", async () => {
 
 // ---------- Início ----------
 (async function iniciar() {
-  try {
-    const e = await chamar("estado");
-    if (!e.configurada) { mostrarLogin("setup"); return; }
-    if (e.logado) { csrf = e.csrf; await entrar(); return; }
-    mostrarLogin();
-  } catch (err) {
-    mostrarLogin();
+  if (!window.crypto || !crypto.subtle) {
     const g = $("#erroGeral");
-    g.textContent = err.message;
-    g.hidden = false;
+    g.textContent = "Este navegador só libera a segurança em endereços https:// (ou localhost). Abra o site pelo endereço com cadeado.";
+    g.hidden = false; $("#telaLogin").hidden = false;
+    return;
   }
+  if (!window.MORANGUINHO_ADMIN) { mostrarTela("setup"); return; }
+  let ate = 0;
+  try { ate = Number(sessionStorage.getItem(CHAVE_ABERTO)) || 0; } catch (_) { /* ok */ }
+  if (ate > Date.now()) { await abrirPainel(); return; }
+  mostrarTela("etapa1");
 })();
 </script>
 </body>
