@@ -57,9 +57,9 @@
       "nome": "AERADO",
       "descricao": "Recheio de mousse branco e mousse de chocolate aerado, cobertura de chantilly de chocolate e raspas mescladas.",
       "preco_antigo": null,
-      "preco": 69.99,
+      "preco": 69.9,
       "imagem": "aerado.webp",
-      "ordem": 10,
+      "ordem": 8,
       "ativo": true
     },
     {
