@@ -353,8 +353,8 @@
       "categoria_id": "choc",
       "nome": "TORTA HOLANDESA",
       "descricao": "Recheio de cocada e brigadeiro cremoso, cobertura de chantilly de chocolate, flocos de coco e granulado.",
-      "preco_antigo": null,
-      "preco": 71.9,
+      "preco_antigo": 109.9,
+      "preco": 95.9,
       "imagem": "torta francesa.webp",
       "ordem": 280,
       "ativo": true
