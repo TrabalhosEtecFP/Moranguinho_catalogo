@@ -111,7 +111,7 @@
       "categoria_id": "choc",
       "nome": "BRIGADEIRO II",
       "descricao": "Recheio de brigadeiro cremoso e mousse de chocolate, cobertura de chantilly de chocolate, raspas de chocolate e granulado.",
-      "preco_antigo": null,
+      "preco_antigo": 80,
       "preco": 69.9,
       "imagem": "brigadeiro 2.jpg",
       "ordem": 60,
